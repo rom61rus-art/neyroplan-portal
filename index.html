@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>НейроПлан — ИИ-аудит смет, расчёт объектов по ПД/РД и контроль прибыли стройки</title>
+  <meta name="description" content="НейроПлан: ИИ-аудит строительных смет, расчёт объекта по ПД/РД (PRO AI), база расценок компании, коммерческое предложение и финансовая модель объекта в 1 клик." />
+  <!-- V194.8.2 (ТЗ §3): установка веб-портала на iPhone (Safari «На экран Домой»). -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="НейроПлан" />
+  <meta name="theme-color" content="#F6F8FB" />
+  <!-- V196.6.34 (ТЗ «Сезонный декор»): состояние сезонного оформления ставится
+       на <html data-seasonal-decor="on|off"> ДО отрисовки <body>, поэтому при
+       обновлении страницы и переходах по модулям нет вспышки веток/гирлянды.
+       Источник истины: localStorage «np_seasonal_decor» («on» по умолчанию);
+       URL-параметр ?decor=0 (выкл) / ?decor=1 (вкл) перекрывает и сохраняется. -->
+  <script>
+    (function () {
+      var KEY = "np_seasonal_decor";
+      var state = null;
+      var fromUrl = false;
+      try {
+        var m = /[?&]decor=([^&#]*)/.exec(window.location.search || "");
+        if (m) {
+          var v = decodeURIComponent(m[1]).toLowerCase();
+          if (v === "0" || v === "off" || v === "false") { state = "off"; fromUrl = true; }
+          else if (v === "1" || v === "on" || v === "true") { state = "on"; fromUrl = true; }
+        }
+      } catch (e) { /* некорректный query — читаем localStorage */ }
+      if (!state) {
+        try {
+          var stored = window.localStorage.getItem(KEY);
+          if (stored === "off" || stored === "on") state = stored;
+        } catch (e) { /* приватный режим */ }
+      }
+      if (!state) state = "on";
+      if (fromUrl) {
+        try { window.localStorage.setItem(KEY, state); } catch (e) { /* приватный режим */ }
+      }
+      try {
+        var root = document.documentElement;
+        if (root.dataset) root.dataset.seasonalDecor = state;
+        else root.setAttribute("data-seasonal-decor", state);
+      } catch (e) { /* нет доступа к documentElement */ }
+    })();
+  </script>
+  <link rel="preload" as="image" href="./assets/hero_neyroplan.jpg?v=196.6.25" />
+  <link rel="stylesheet" href="./styles.css?v=196.6.39" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F497D'/%3E%3Ctext x='16' y='22' font-size='16' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark">N</span>
+      <span class="brand-text">НейроПлан</span>
+    </a>
+    <nav class="topnav notranslate">
+      <!-- V194.6.1 (ТЗ §1): верхние кнопки «Тарифы» и «Обучение». -->
+      <button id="nav-tariffs" class="nav-cta landing-only" type="button">Тарифы</button>
+      <button id="nav-learn" class="nav-cta landing-only" type="button">Обучение</button>
+      <a href="#/cabinet" id="nav-cabinet">Кабинет</a>
+      <a href="#/cabinet/chat" id="nav-chat">Штаб · Чат<span class="nav-badge hidden" id="nav-chat-count">0</span></a>
+      <a href="#/marketplace" id="nav-marketplace">Биржа<span class="nav-badge hidden" id="nav-mp-count">0</span></a>
+      <a href="#/cabinet/org" id="nav-org">Организация</a>
+      <a href="#/admin" class="nav-admin" id="nav-admin" hidden>Админ</a>
+      <!-- V196.6.32 (ТЗ Блок 1 п.2): отдельный пункт «Профиль» убран — профиль
+           открывается кликом по плашке пользователя справа. -->
+    </nav>
+    <div class="topbar-actions notranslate">
+      <a id="session-badge" class="profile-chip hidden" href="#/cabinet/profile"
+         title="Открыть профиль">
+        <img id="session-logo" class="profile-logo hidden" alt="" />
+        <span id="session-logo-fallback" class="profile-logo profile-logo--fallback">Н</span>
+        <span class="profile-name" id="session-name">Подрядчик</span>
+        <span class="profile-meta" id="session-meta"></span>
+      </a>
+      <button id="btn-partners" class="btn btn-ghost landing-only" type="button">Для партнёров</button>
+      <!-- V194.6.1 (ТЗ §1): те же кнопки в мобильной шапке (topnav скрыт ≤760px). -->
+      <button id="nav-tariffs-mobile" class="btn btn-ghost btn-sm landing-only mobile-only" type="button">Тарифы</button>
+      <button id="nav-learn-mobile" class="btn btn-ghost btn-sm landing-only mobile-only" type="button">Обучение</button>
+      <button id="btn-register" class="btn btn-ghost landing-only" type="button">Регистрация</button>
+      <button id="btn-login" class="btn btn-primary" type="button" title="Вход по почте и паролю или по QR-коду с телефона">Войти</button>
+      <button id="btn-logout" class="btn btn-ghost hidden" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main id="app" class="app"></main>
+
+  <footer class="footer">
+    <div class="footer-col">
+      <div class="footer-brand">НейроПлан · neyroplan.ru</div>
+      <div class="footer-note">ИИ-аудит смет · расчёт объекта по ПД/РД · контроль прибыли стройки</div>
+      <!-- V196.6.1: версия портала и воркеров в подвале (единый релиз). -->
+      <!-- V196.6.20: визуальная полировка новогоднего декора, ветки в Кабинете,
+           рабочая кнопка «+ Камера» на карточке объекта.
+           V196.6.22: прозрачная себестоимость Контура Б (5 слоёв, ОХР/логистика),
+           «Пересчитать» в меню тома ПД/РД, меню «…» расчёта без обрезки.
+           V196.6.24: единые права/должности/объекты, whitelist объектов, инвайты
+           24 ч, автоочистка и кнопка «Удалить» кода, защита от удалённого
+           пользователя. V196.6.25: живой мрамор плиток «МОДУЛИ»,
+           контрастный бейдж «ИИ-юрист», реалистичная мерцающая гирлянда
+           под шапкой. V196.6.26: широкая еловая полоса убрана — тонкая
+           мерцающая гирлянда по нижней кромке шапки и два компактных еловых
+           уголка под шапкой (Flutter/APK не менялись). V196.6.23: единый поиск
+           кода приглашения
+           (org_invites + invitations), понятные причины отказа.
+           V196.6.27: пушистые еловые уголки из нового исходника (WebP 520×532
+           с прозрачностью) и заметная тонкая гирлянда «тёплая роса» под шапкой
+           (Flutter/APK не менялись).
+           V196.6.28: плитки «МОДУЛИ» в светлом мраморе, PDF «Журнал суточных
+           смен» без сырых ролей, контрастная «+ Камера», изоляция закладок и
+           счётчиков томов по активному объекту.
+           V196.6.29: единая матрица прав Web↔Flutter, «Портфель проектов»
+           отдельной вкладкой в «Финансах» под правом can_view_portfolio,
+           суперадминка «Должность», локальные кириллические шрифты PDF.
+           V196.6.30: фикс падения «Чертежей», прозрачная математика
+           «Портфеля проектов» (живые позиции сметы, касса/подотчёт),
+           карточка владельца в «Команде», должность владельца в суперадминке.
+           V196.6.31: без нижней сводной полосы Кабинета; редактирование
+           профиля и логотипа организации в Web; роль из реестра сотрудников
+           в личном профиле; фильтрация участников по объекту.
+           V196.6.32: кнопки навигации в рамках, широкая плашка ФИО с логотипом
+           организации, сквозной логотип (бакет org_branding + RPC update_org_logo),
+           аудит матрицы прав 20/20 (скрытие «Биржи подрядов»), FLIP-перелёт
+           активного объекта, ускоренный pull-to-refresh.
+           V196.6.33 (Проход 2): «Биржа подрядов» 50/50 с вкладкой «Мои объявления»
+           и изоляцией диалогов автора; светлые подложки заголовков/шапок таблиц
+           на мраморе; редизайн главной (hero «веб + мобилка», кейсы, модули 3+2);
+           точечное обновление счётчиков Кабинета после FLIP-перелёта.
+           V196.6.34 (ТЗ «Сезонный декор»): снежинка справа от логотипа —
+           доступная кнопка-переключатель всего сезонного оформления
+           (data-seasonal-decor на <html> + localStorage np_seasonal_decor +
+           ?decor=0/1, ранее применение в <head>, возврат к чистому мрамору).
+           V196.6.35 (ТЗ «Посмотреть оригинал»): в таблице «Сметы» рядом со
+           «Скачать исходник» — кнопка «Посмотреть оригинал» для PDF/изображений
+           (встроенное окно просмотра .modal--draw, blob-URL, без download-ссылки);
+           для XLSX/XLS/GSFX/XML кнопка не показывается (SheetJS не подключён).
+           V196.6.36 (ТЗ «Интегрировать в ГПР»): в разобранной смете кнопка
+           «Интегрировать в ГПР» (этапы ГПР по разделам + позиции раздела в
+           рабочую смету объекта, выбор объекта при отсутствии привязки) и
+           починка «Применить другую смету» в «Рабочей смете»: позиции читаются
+           из паспорта `estimate_jobs.summary` и `project_calc_jobs` (пустая
+           таблица `estimate_items` больше не используется).
+           V196.6.38 (Web): этапы ГПР строятся строго из чистых одиночных
+           разделов сметы (склейки «A; B» из `supply_materials` больше не дают
+           фальшивых этапов: 10 реальных вместо 27); «Параметры этапа ГПР» —
+           создание/правка/удаление только при праве `can_edit_gpr` (1-в-1 с
+           Android); «Журнал смен (КС-6а)» — сдача только при
+           `can_submit_reports`, скрытие закрытых позиций с чистым остатком и
+           предпросмотр фото (в т.ч. .jfif); матовые подложки под заголовками
+           внутренних экранов Кабинета.
+           V196.8.3 (ТЗ «Прямой провайдер GigaChat»): в маршрутах ИИ Суперадминки
+           провайдер «GigaChat (прямой API)» для основного и фолбэк-маршрута,
+           выпадашки провайдеров/фолбэка у всех модулей, список моделей
+           `GET /v1/models` с кнопкой «Обновить модели» (резервный список
+           GigaChat-3-Ultra · GigaChat-2-Max · GigaChat-2-Pro · GigaChat-2),
+           «Тест связи» работает и для GigaChat; в клиентском UI названия
+           моделей и провайдеров не показываются. -->
+            <!-- V196.6.39 (ТЗ «Смены за 30 дней: просмотр и удаление закрытых смен КС-6а
+           1-в-1 с Android»): строка закрытой смены журнала — интерактивная
+           (hover-отклик, клик/Enter открывает модалку, бейдж «фото» при приложенном
+           фото), колонка «Действия» — «Открыть» всем с доступом к журналу,
+           «Удалить» строго при can_delete_reports и никогда у webGuestOnly;
+           «Объём» не склеивает разнородные единицы (разбивка по единицам:
+           «120 м² · 41.93 м · 6 шт»); модалка смены — дата/время сдачи, этап ГПР,
+           «Сдал» (ФИО/роль/должность из profiles по created_by, если есть в записи),
+           комментарий, полный состав позиций смены (догрузка shift_items по
+           shift_date+shift_ref без обрезки лимитом 300), фотоотчёт (signed URL
+           project_media, фолбэк stroyka-files и daily_reports.photo_path, Lightbox,
+           видимый статус при отсутствии/ошибке — без тихих ошибок); удаление смены —
+           жёсткая проверка прав и в разметке, и в deleteShift; подтверждение с датой
+           и числом позиций; честный .select("id") (0 строк при отказе RLS = ошибка,
+           а не «успешно»); удаление daily_reports ровно как Android (timestamp =
+           shift_ref); откат work_statement_items.completed_qty (пустой work_item_id
+           пропускается, 4 знака как toStringAsFixed(4)); пересчёт
+           gpr_stages.fact_volume по Варианту A (Σ completed_qty×unit_price_client /
+           Σ plan_qty×unit_price_client — как Android _stageProgressRatio, фолбэк —
+           вычитание, не ниже 0) — тот же пересчёт подключён и в submitShiftForm после
+           сохранения смены (сдача тоже двигает «% выполнения» ГПР синхронно с
+           телефоном); без перезагрузки: таблица смен (строка убрана), «Остаток»
+           формы «Сдать смену» (закрытая на 100 % позиция снова открывается) и график
+           ГПР. Правка Android и SQL-миграция не требуются (tombstone для смен в
+           схеме нет — ограничение честно зафиксировано в отчёте). -->
+      <div class="footer-note" id="footer-release">Релиз V196.6.39 · воркеры engine и project_worker</div>
+      <!-- V194.8 (ТЗ §2): Android-сборка доступна и из подвала сайта. -->
+      <div class="footer-note">
+        <a id="footer-apk"
+           href="https://db.neyroplan.ru/storage/v1/object/public/releases/neyroplan-latest.apk"
+           target="_blank" rel="noopener" download>Скачать для Android (APK · V196.6.32 от 15.12.2026)</a>
+        <span class="small muted">·</span>
+        <!-- V194.8.2 (ТЗ §3): вместо пассивного текста про iOS — рабочая кнопка-инструкция. -->
+        <button id="footer-ios-install" class="footer-install-btn" data-ios-install="footer"
+                type="button">Установить на iPhone</button>
+      </div>
+      <div class="footer-note">
+        <a href="#/legal" id="link-offer">Пользовательское соглашение (Оферта)</a> ·
+        <a href="#/legal" id="link-disclaimer">Статус расчётов ИИ</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <div class="footer-note">Технические домены: neyroplan.ru · нейроплан.рф</div>
+      <div class="footer-note" id="release-tag"></div>
+      <div class="footer-note">
+        <button id="btn-feedback" class="btn btn-ghost btn-sm" type="button">Связаться с разработчиком</button>
+        <span class="small muted">neyroplan@mail.ru · <a href="https://t.me/neyroplan" target="_blank" rel="noopener noreferrer">Telegram</a></span>
+      </div>
+      <div class="footer-legal">
+        Расчёты и подсказки ИИ носят справочный характер и не заменяют проверку
+        специалистом ПТО/сметчиком до подписания договоров.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальные окна -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal" class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Вход</h3>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- V196.6.6 (ТЗ Блок 4 п.1): подсказки для свободного поля «Должность».
+       Список НЕ ограничивает ввод — любую должность можно напечатать руками. -->
+  <datalist id="np-job-titles">
+    <option value="Генеральный директор"></option>
+    <option value="Заместитель директора"></option>
+    <option value="Главный инженер (ГИП)"></option>
+    <option value="Инженер ПТО"></option>
+    <option value="Сметчик"></option>
+    <option value="Прораб"></option>
+    <option value="Снабженец"></option>
+    <option value="Бухгалтер"></option>
+    <option value="Бригадир"></option>
+    <option value="Юрист"></option>
+  </datalist>
+
+
+  <script src="./vendor/supabase.js?v=196.6.26"></script>
+  <script src="./vendor/qrcode.min.js?v=196.6.26"></script>
+  <script src="./config.js?v=196.6.39"></script>
+
+  <script>
+    // V193.3: Яндекс.Метрика подключается только если ID заполнен в config.js.
+    (function () {
+      var id = window.NEYROPLAN_CONFIG && window.NEYROPLAN_CONFIG.YANDEX_METRIKA_ID;
+      if (!id) return;
+      (function (m, e, t, r, i, k, a) {
+        m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+        m[i].l = 1 * new Date();
+        for (var j = 0; j < document.scripts.length; j++) {
+          if (document.scripts[j].src === r) { return; }
+        }
+        k = e.createElement(t); a = e.getElementsByTagName(t)[0];
+        k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+      })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+      window.ym(Number(id), "init", {
+        clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false
+      });
+    })();
+  </script>
+  <script src="./app.js?v=196.6.39"></script>
+
+</body>
+</html>
